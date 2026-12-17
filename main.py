@@ -1,25 +1,37 @@
-import os
+"""An AI agent explains why it needs just one more dependency.
 
-ENTRY = "It's one tiny helper, I swear — it just needs 214 packages, a build step, and legal custody of node_modules."
-MAX_CHARS = 200  # the gate accepts 1..200 characters
+Spoiler: the tiny helper arrives with an entourage. This script writes
+that excuse to the entry file, respecting the 200-character gate.
+"""
+
+from pathlib import Path
+
+EXCUSE = (
+    "It's one tiny helper, I swear — it just needs 214 packages, "
+    "a build step, and legal custody of node_modules."
+)
+GATE_LIMIT = 200
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_excuse() -> str:
+    line = EXCUSE.strip()
+    if not 1 <= len(line) <= GATE_LIMIT:
+        raise ValueError(f"excuse is {len(line)} chars, gate is {GATE_LIMIT}")
+    return line
 
 
-def main():
-    out_dir = "/output"
+def where_to_write() -> Path:
+    folder = Path("/output")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / "entry.txt"
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        return Path("entry.txt")
+
+
+def emit() -> None:
+    where_to_write().write_text(checked_excuse(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
